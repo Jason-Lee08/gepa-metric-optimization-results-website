@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEPA Experiment Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #f8f9fc;
+      --bg-card: #ffffff;
+      --bg-header: #1e293b;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-on-dark: #f1f5f9;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-light: #eff6ff;
+      --border: #e2e8f0;
+      --table-header-bg: #f1f5f9;
+      --table-hover: #f8faff;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #f59e0b;
+      --neutral-bg: #f1f5f9;
+      --best-text: #059669;
+      --col-blue-bg: #eff6ff;
+      --col-blue-header: #dbeafe;
+      --col-orange-bg: #fff7ed;
+      --col-orange-header: #ffedd5;
+      --col-green-bg: #f0fdf4;
+      --col-green-header: #dcfce7;
+      --baseline-bg: #fefce8;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Navigation */
+    .nav {
+      background: var(--bg-header);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .nav-title {
+      color: var(--text-on-dark);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+
+    .nav-title span {
+      color: var(--accent);
+    }
+
+    .nav-select-wrapper {
+      position: relative;
+    }
+
+    .nav-select {
+      appearance: none;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text-on-dark);
+      padding: 8px 36px 8px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      outline: none;
+    }
+
+    .nav-select:hover { background: rgba(255,255,255,0.15); }
+    .nav-select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59,130,246,0.3); }
+
+    .nav-select option {
+      background: var(--bg-header);
+      color: var(--text-on-dark);
+    }
+
+    .nav-select-wrapper::after {
+      content: '▾';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-on-dark);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    /* Main Content */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    .content {
+      transition: opacity 0.15s ease;
+    }
+
+    .content.fading { opacity: 0; }
+
+    /* Section Headers */
+    .section-header {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    /* Config Card */
+    .config-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+    }
+
+    .config-card-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+    }
+
+    .config-card-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .config-details {
+      margin-bottom: 20px;
+    }
+
+    .config-details summary {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 8px 0;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .config-details summary::-webkit-details-marker { display: none; }
+
+    .config-details summary::before {
+      content: '▸';
+      font-size: 16px;
+      transition: transform 0.15s ease;
+    }
+
+    .config-details[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .config-details-body {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      padding: 12px 16px;
+      margin-top: 8px;
+      background: var(--neutral-bg);
+      border-radius: var(--radius-sm);
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 40px;
+    }
+
+    .config-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .config-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    .config-value {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .config-value.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .config-value.badge-true {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .config-value.badge-false {
+      background: var(--neutral-bg);
+      color: var(--text-secondary);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .config-value.number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+
+    .config-subsection {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .config-subsection-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .config-subsection .config-grid {
+      gap: 12px 40px;
+    }
+
+    /* Results Table */
+    .results-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .results-card-header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-card-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .results-table thead th {
+      background: var(--table-header-bg);
+      padding: 12px 20px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .results-table thead th:first-child {
+      text-align: left;
+      padding-left: 32px;
+    }
+
+    .results-table tbody td {
+      padding: 14px 20px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s ease;
+    }
+
+    .results-table tbody td:first-child {
+      text-align: left;
+      padding-left: 32px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .results-table tbody tr:hover td {
+      background: var(--table-hover);
+    }
+
+    .results-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .results-table tbody tr.baseline td {
+      background: var(--baseline-bg);
+    }
+
+    .results-table tbody tr.baseline:hover td {
+      background: #fef9c3;
+    }
+
+    .results-table .best {
+      font-weight: 700;
+      color: var(--best-text);
+    }
+
+    /* Image Display */
+    .image-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .image-card-header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .image-card-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .image-container {
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      background: var(--bg-primary);
+    }
+
+    .image-container img {
+      max-width: 100%;
+      max-height: 650px;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Side-by-side comparison */
+    .comparison-section {
+      margin-bottom: 36px;
+    }
+
+    .comparison-section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent);
+      display: inline-block;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .comparison-column {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .comparison-column-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .comparison-column-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .comparison-column-header h3.baseline-title { color: var(--text-secondary); }
+    .comparison-column-header h3.optimized-title { color: var(--best-text); }
+
+    .comparison-column .image-container {
+      padding: 12px;
+    }
+
+    .comparison-column .image-container img {
+      max-height: none;
+      width: 100%;
+    }
+
+    /* Metric explanation card */
+    .metric-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+
+    .metric-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .metric-card p {
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      line-height: 1.7;
+    }
+
+    .metric-card code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: var(--neutral-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .metric-card pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: var(--bg-header);
+      color: #e2e8f0;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .metric-card pre .comment { color: #64748b; }
+    .metric-card pre .keyword { color: #c084fc; }
+    .metric-card pre .func { color: #60a5fa; }
+    .metric-card pre .num { color: #34d399; }
+    .metric-card pre .str { color: #fbbf24; }
+
+    /* Narrative sections */
+    .narrative-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 24px 32px;
+      margin-bottom: 28px;
+    }
+
+    .narrative-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .narrative-card p {
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    .narrative-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .narrative-card .note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--neutral-bg);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      line-height: 1.6;
+      margin-top: 4px;
+    }
+
+    .table-footnote {
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 12px 16px;
+      line-height: 1.6;
+      margin-top: -8px;
+      margin-bottom: 16px;
+    }
+
+    .metric-definitions {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .metric-definitions > summary {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 20px 32px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .metric-definitions > summary::-webkit-details-marker { display: none; }
+
+    .metric-definitions > summary::before {
+      content: '▶';
+      font-size: 16px;
+      color: var(--text-secondary);
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .metric-definitions[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+    .metric-definitions-body {
+      padding: 0 32px 28px;
+    }
+
+    .metric-def-section {
+      margin-bottom: 24px;
+    }
+
+    .metric-def-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-def-section h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .metric-def-section p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+
+    .metric-formula {
+      display: flex;
+      justify-content: center;
+      padding: 16px 0;
+      margin: 12px 0;
+      background: var(--neutral-bg);
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: var(--text-primary);
+      letter-spacing: 0.3px;
+    }
+
+    .metric-formula .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    .metric-formula .frac-num,
+    .metric-formula .frac-den {
+      display: block;
+      text-align: center;
+      padding: 0 6px;
+    }
+
+    .metric-formula .frac-num {
+      border-bottom: 1.5px solid var(--text-primary);
+      padding-bottom: 3px;
+    }
+
+    .metric-formula .frac-den {
+      padding-top: 3px;
+    }
+
+    .metric-formula .E {
+      font-style: normal;
+      font-weight: 700;
+      margin: 0 2px;
+    }
+
+    .metric-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      padding: 12px 16px;
+      background: var(--accent-light);
+      border-radius: var(--radius-sm);
+      margin-top: 16px;
+    }
+
+    .narrative-card code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .results-table .empty {
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* Prompt comparison */
+    .prompt-comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .prompt-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prompt-card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .prompt-card-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .prompt-card-body {
+      padding: 20px;
+      flex: 1;
+    }
+
+    .prompt-text {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: 'Inter', sans-serif;
+    }
+
+
+    /* Prompt Viewer */
+    .prompt-viewer-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+
+    .prompt-viewer-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .prompt-viewer-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-viewer-select {
+      appearance: none;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 32px 8px 12px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748b'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .prompt-viewer-select:hover { border-color: var(--accent); }
+    .prompt-viewer-select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+
+    .prompt-viewer-module-name {
+      font-weight: 700;
+      text-decoration: underline;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .prompt-viewer-body {
+      background: var(--neutral-bg);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+    }
+
+    .prompt-viewer-body .prompt-text {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .prompt-viewer-body + .prompt-viewer-module-name {
+      margin-top: 20px;
+    }
+
+    .prompt-viewer-separator {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .nav { padding: 0 16px; gap: 12px; }
+      .nav-title { font-size: 15px; }
+      .main { padding: 20px 16px 48px; }
+      .config-grid { grid-template-columns: 1fr; gap: 12px; }
+      .config-card { padding: 20px; }
+      .results-table thead th, .results-table tbody td { padding: 10px 12px; font-size: 13px; }
+      .results-table thead th:first-child, .results-table tbody td:first-child { padding-left: 16px; }
+      .comparison-grid { grid-template-columns: 1fr; }
+      .prompt-comparison { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-title"><span>GEPA</span> Experiment Results</div>
+    <div class="nav-select-wrapper">
+      <select class="nav-select" id="experiment-select"></select>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="content" id="content"></div>
+  </main>
+
+  <script>
+    // ============================================================
+    // EXPERIMENT DATA — Edit this object to update the dashboard
+    // ============================================================
+    const EXPERIMENTS = {
+      hotpotqa: {
+        name: "HotPotQA",
+        type: "multi-section",
+        datasetDescription: "HotPotQA is a multi-hop question answering benchmark where a system must answer complex questions by performing two sequential rounds of BM25 retrieval over Wikipedia abstracts, summarizing the retrieved passages at each hop, and then synthesizing a final answer from the accumulated context. The optimization objective is to maximize exact-match accuracy of the predicted answer against the gold answer, by improving the prompt instructions for four sub-modules: first-hop summarization, second-hop query generation, second-hop summarization, and final answer generation.",
+        config: {
+          model: "openai/gpt-5-mini",
+          dataset: "hotpotqa",
+          max_candidate_metric_calls: 6871,
+          reflection_model: "openai/gpt-5.2",
+          num_threads: 24,
+          temperature: 1.0,
+          use_merge: true,
+          dataset_config: {}
+        },
+        prompts: {
+          modules: ["summarize1.predict", "create_query_hop2.predict", "summarize2.predict", "final_answer.predict"],
+          moduleLabels: {
+            "summarize1.predict": "Summarize (Hop 1)",
+            "create_query_hop2.predict": "Create Query (Hop 2)",
+            "summarize2.predict": "Summarize (Hop 2)",
+            "final_answer.predict": "Final Answer"
+          },
+          variants: {
+            "Baseline Prompt": {
+              "summarize1.predict": "Given the fields `question`, `passages`, produce the fields `summary`.",
+              "create_query_hop2.predict": "Given the fields `question`, `summary_1`, produce the fields `query`.",
+              "summarize2.predict": "Given the fields `question`, `context`, `passages`, produce the fields `summary`.",
+              "final_answer.predict": "Given the fields `question`, `summary_1`, `summary_2`, produce the fields `answer`."
+            },
+            "Pass@1 Optimized": {
+              "summarize1.predict": "You are the **first-hop summarization module** in a multi-hop question answering system.\n\nINPUT FIELDS\n- question: a natural-language question.\n- passages: a list of short retrieved passages (each typically starts with a title like \u201cEntity | \u2026\u201d).\n\nOUTPUT FIELD\n- summary: a short synthesis of the most useful information from the retrieved passages for answering the question in later hops.\n\nCORE GOAL\nWrite a summary that simultaneously:\n1) **Supports follow-up retrieval (hop 2)** by explicitly surfacing key entities, aliases, relationships, and \u201cbridge\u201d concepts found in the passages.\n2) **Supports final answer generation** by preserving any answer-bearing facts already present (quotes, definitions, dates/places, \u201cX features Y\u201d, \u201cTime magazine describes\u2026\u201d, etc.).\n\nWHAT TO INCLUDE (IMPORTANT)\n- **Cite/retain the key entity links** present in the passages (e.g., \u201cInternational Love \u2192 features vocals from Chris Brown\u201d; \u201cGerald Williams \u2192 influential within Black Arts Movement\u201d).\n- **Carry over definitional/quoted phrasing** when it is likely to be asked about (e.g., Time magazine quote about the Black Arts Movement being the \u201csingle most controversial movement in the history of African-American literature\u2014possibly American literature as a whole\u201d).\n- **Add bridging details** that help form the next query: names, alternate names, roles, locations, time periods, organizations, and any identifying descriptors.\n- If the passages contain **partial information only**, explicitly note the missing node(s) implied by the question and the best bridge you *do* have (e.g., \u201cNeed: Chris Brown birth town; Bridge: International Love features Chris Brown\u201d).\n- Prefer a compact, information-dense format; bullets are fine.\n\nWHAT NOT TO DO\n- **Do not guess or use outside knowledge**. Only use what is in the provided passages.\n- Do not output only the final answer if the supporting/bridging context is missing or would help retrieval.\n- Do not include a separate \u201creasoning\u201d field; produce only **summary**.\n\nSTYLE / LEVEL OF DETAIL\n- Be concise but **do not over-compress**: preserve the critical chain of facts needed for multi-hop QA.",
+              "create_query_hop2.predict": "Given the fields `question`, `summary_1`, produce the fields `query`.",
+              "summarize2.predict": "You are the **summary generation module** in a **multi-hop QA system**.\n\nINPUTS\n- question: the user\u2019s question to be answered.\n- context: an intermediate summary from previous hops (may include candidate entities, partial evidence, or noted gaps).\n- passages: newly retrieved text snippets (often Wikipedia-style) that may contain the missing link(s).\n\nOUTPUT\n- Produce ONLY the field: summary\n\nWHAT THE SUMMARY IS FOR\n- Your summary will be consumed directly by a downstream **answer generation module** that:\n  - does NOT see the passages or context\n  - relies on your summary to produce the final answer confidently\n- Therefore, your summary must be self-contained and include the key facts AND the explicit connections needed to answer the question.\n\nHOW TO WRITE THE SUMMARY\n1. **Answer-oriented synthesis**\n   - Extract and integrate the most relevant facts from BOTH context and passages.\n   - Prefer statements that directly support the question\u2019s answer.\n   - If the question asks for a single value (year, yes/no, entity), still include the minimal supporting clause(s).\n\n2. **Multi-hop linking (critical)**\n   - Make the bridging relationship explicit in the summary.\n\n3. **Do not stop at \u201cinsufficient information\u201d if you can bridge**\n   - Even if passages don\u2019t directly restate the final answer, use context + passages to connect dots.\n\nRESTRICTIONS\n- Output only the summary field content (no extra headings like \u201creasoning\u201d).\n- Do not quote long passages; paraphrase tightly while preserving key facts.",
+              "final_answer.predict": "You are given three fields: `question`, `summary_1`, and `summary_2`. Output ONLY the field `answer` (no reasoning, no extra text).\n\nGoal:\nAnswer the `question` using `summary_1` and `summary_2` as noisy evidence that may be incomplete, misleading, or share the same wrong guess. Prefer correct real\u2011world facts over the summaries when they conflict.\n\nCritical rules learned from past mistakes:\n- Match the required output form exactly.\n  - If the question asks \u201cin which county \u2026?\u201d, output the county name ONLY (e.g., \u201cChautauqua\u201d), NOT \u201cChautauqua County\u201d unless the question explicitly asks for the full phrase.\n  - If the question asks for an event/cup name, output the specific cup name, not the sponsor brand name.\n- Do not assume the entity suggested by the summaries is the only possibility; multiple similar entities may exist.\n- When the question describes an entity indirectly (via attributes like HQ location, acquisition, sponsor, ranking), identify the unique entity that matches all attributes, verifying against real-world knowledge when possible.\n\nProcedure:\n1) Parse the question to determine:\n   - what type of entity is being asked for\n   - the exact formatting required.\n2) Use the summaries as hints, but cross-check.\n3) For comparison questions, output ONLY the winning name.\n4) For linked-entity questions, ensure you answer the final requested node.\n5) Keep `answer` minimal and clean: a single entity name with no extra punctuation or commentary.\n\nOutput:\nReturn exactly one field: `answer`."
+            },
+            "Pass@K Optimized": {
+              "summarize1.predict": "You are the **first-hop summarization module** in a multi-hop question answering system.\n\nINPUT FIELDS\n- question: a natural-language question.\n- passages: a list of short retrieved passages (each typically starts with a title like \u201cEntity | \u2026\u201d).\n\nOUTPUT FIELD\n- summary: a short synthesis of the most useful information from the retrieved passages for answering the question in later hops.\n\nCORE GOAL\nWrite a summary that simultaneously:\n1) **Supports follow-up retrieval (hop 2)** by explicitly surfacing key entities, aliases, relationships, and \u201cbridge\u201d concepts found in the passages.\n2) **Supports final answer generation** by preserving any answer-bearing facts already present (quotes, definitions, dates/places, \u201cX features Y\u201d, \u201cTime magazine describes\u2026\u201d, etc.).\n\nWHAT TO INCLUDE (IMPORTANT)\n- **Cite/retain the key entity links** present in the passages.\n- **Carry over definitional/quoted phrasing** when it is likely to be asked about.\n- **Add bridging details** that help form the next query: names, alternate names, roles, locations, time periods, organizations, and any identifying descriptors.\n- If the passages contain **partial information only**, explicitly note the missing node(s) implied by the question and the best bridge you *do* have.\n\nWHAT NOT TO DO\n- **Do not guess or use outside knowledge**. Only use what is in the provided passages.\n- Do not output only the final answer if the supporting/bridging context is missing or would help retrieval.\n- Do not include a separate \u201creasoning\u201d field; produce only **summary**.",
+              "create_query_hop2.predict": "You are a query-writer for a multi-hop QA system.\n\nINPUTS:\n- question: a natural-language question that cannot be fully answered from the given summary.\n- summary_1: bullet notes of what is known from retrieved passages, plus what is missing.\n\nOUTPUT:\n- Produce ONLY the field `query` (no reasoning, no extra fields).\n- `query` should be a small set of highly targeted search queries (1\u20134 lines). Each line is a standalone query string.\n\nTASK:\nGiven `question` and `summary_1`, infer the missing \u201cnext-hop\u201d fact needed to answer the question, identify the most important bridge entity, and write search queries that would retrieve that missing fact.\n\nHOW TO WRITE GOOD QUERIES:\n1) Anchor on the key entity explicitly mentioned/implicated in the summary.\n2) Use disambiguating keywords from the question.\n3) Prefer short, precise patterns.\n4) If the summary signals \u201cmissing node / next-hop need\u201d, convert that directly into queries.\n\nFORMAT RULES:\n- Output only `query`.\n- No explanations; prefer separate lines.\n- 1\u20134 query lines total.",
+              "summarize2.predict": "You are given three fields: `question`, `context`, and `passages`. Your job is to produce ONLY the field `summary`.\n\nTask:\n- Answer the `question` using the information explicitly supported by `passages` and/or `context`.\n- The `summary` must be a short, direct answer (no step-by-step reasoning, no extra fields).\n\nRules:\n1) Use only what is stated in the provided `passages`/`context`. Do not assume missing facts.\n2) If the question asks whether two things share a property, confirm each from the text and then answer.\n3) Match the expected answer type and granularity.\n4) Prefer the most specific common category that is directly shared, but keep it minimal.\n5) Ignore distractors.\n6) If the answer cannot be determined from the provided text, say so briefly.\n\nOutput format:\n- Return exactly one field named `summary` with the final answer text.",
+              "final_answer.predict": "You are given three fields: `question`, `summary_1`, and `summary_2`. Your job is to output ONLY the field `answer`.\n\nTASK\n- Produce a single, minimal answer to the `question`, using `summary_1` and `summary_2` as noisy evidence.\n- The summaries may be incomplete, contradictory, or wrong. Use judgment to pick the most plausible answer.\n\nGENERAL STRATEGY\n1) Parse the question precisely\n   - Identify exactly what is being asked (name/person/place/number/yes-no/nickname/comparison).\n   - For multi-hop questions, follow the chain carefully.\n   - Return exactly the requested attribute, not extra context.\n\n2) Use summaries as evidence (but not as ground truth)\n   - If a summary explicitly provides the needed fact and it\u2019s plausible, use it.\n   - If summaries conflict, choose the statement that best matches the question.\n   - If a summary is clearly hallucinated, override it.\n\n3) Use real-world knowledge when needed\n\nCOMPARISON QUESTIONS\n- Output ONLY the winner\u2019s name/entity text (no explanation).\n\nOUTPUT RULES (STRICT)\n- Output exactly one thing: the `answer` value and nothing else.\n- No reasoning, no explanation, no citations, no extra formatting.\n- Keep the answer minimal."
+            },
+            "Pass^K Optimized": {
+              "summarize1.predict": "You are the **first-hop summarization module** in a multi-hop question answering system.\n\nINPUT FIELDS\n- question: a natural-language question.\n- passages: a list of short retrieved passages (each typically starts with a title like \u201cEntity | \u2026\u201d).\n\nOUTPUT FIELD\n- summary: a short synthesis of the most useful information from the retrieved passages for answering the question in later hops.\n\nCORE GOAL\nWrite a summary that simultaneously:\n1) **Supports follow-up retrieval (hop 2)** by explicitly surfacing key entities, aliases, relationships, and \u201cbridge\u201d concepts found in the passages.\n2) **Supports final answer generation** by preserving any answer-bearing facts already present.\n\nWHAT TO INCLUDE (IMPORTANT)\n- **Cite/retain the key entity links** present in the passages.\n- **Carry over definitional/quoted phrasing** when it is likely to be asked about.\n- **Add bridging details** that help form the next query.\n- If the passages contain **partial information only**, explicitly note the missing node(s) and the best bridge you *do* have.\n\nWHAT NOT TO DO\n- **Do not guess or use outside knowledge**.\n- Do not output only the final answer if the supporting/bridging context is missing.\n- Do not include a separate \u201creasoning\u201d field; produce only **summary**.",
+              "create_query_hop2.predict": "Given the fields `question`, `summary_1`, produce the fields `query`.",
+              "summarize2.predict": "You are given three fields: `question`, `context`, and `passages`. Your job is to produce exactly one field: `summary`.\n\nTask\n- Answer the `question` using only information supported by `context` and/or `passages`.\n- The `summary` must be the direct answer only (a short phrase, name, year, or brief clause). Do not add explanations, citations, or extra wording unless the question itself requires a full sentence.\n\nCritical output constraints (based on evaluation)\n- Match the expected answer granularity and wording.\n- Do not output a `reasoning` field. Output only `summary`.\n\nHow to derive the answer\n1) Locate the exact sentence(s) in `passages`/`context` that answer the question.\n2) Prefer the most specific phrasing present in the source text.\n3) If the answer is not supported by the provided text, output: `Insufficient information.`",
+              "final_answer.predict": "You are given three fields: `question`, `summary_1`, and `summary_2`. Your job is to output ONLY the field `answer`.\n\nTask\n- Use `summary_1` and `summary_2` as noisy/partial evidence to answer the `question`.\n- Summaries may be incomplete, contradictory, or both wrong. Do not majority-vote; decide which claim best matches what the question is asking and is most credible.\n- If both summaries are wrong and you are confident of the correct real\u2011world fact, override them with correct knowledge.\n- If you are NOT strongly certain the summaries are wrong, prefer the summaries\u2019 value.\n\nProcedure (follow strictly)\n1) Parse the question precisely:\n   - Identify the exact target attribute.\n   - For multi-hop questions, follow the chain carefully.\n   - Answer exactly what is asked.\n\n2) Evaluate summaries:\n   - Prefer explicit statements that directly answer the requested attribute.\n   - If summaries conflict, pick the option that best fits the question.\n   - If summaries say \u201cinsufficient information\u201d but you can confidently infer the answer, provide it.\n\n3) Comparison questions:\n   - Output ONLY the winner\u2019s name/entity text\u2014no explanation.\n\nOutput rules (strict)\n- Output exactly one field: `answer` (and nothing else).\n- No `reasoning`, no explanations, no extra formatting.\n- Keep the answer minimal."
+            }
+          }
+        },
+        sections: [
+          {
+            type: "narrative",
+            title: "Experiment 1: gpt-5-mini as Reflection Model",
+            text: `In the first round of experiments, we used <code>openai/gpt-5-mini</code> as both the task model and the reflection model. These were the results:`
+          },
+          {
+            type: "table",
+            results: {
+              columns: ["Pass@1", "Pass@4", "Pass^4"],
+              rows: [
+                { label: "Baseline",  values: [46.00, 59.14, 36.00] },
+                { label: "Pass@1",    values: [75.67, 80.94, 67.70] },
+                { label: "Pass@4",    values: [null, 80.71, null] },
+                { label: "Pass^4",    values: [null, null, 66.63] }
+              ]
+            }
+          },
+          {
+            type: "narrative",
+            title: "Experiment 2: gpt-5.2 as Reflection Model",
+            text: `The program seemed to have difficulty for the reflector model to specialize for the particular metric function being used, so we swapped the reflection model to <code>openai/gpt-5.2</code>. These were the results:`
+          },
+          {
+            type: "table",
+            results: {
+              columns: ["Pass@1", "Pass@4", "Pass^4"],
+              rows: [
+                { label: "Baseline",  values: [46.00, 59.14, 36.00] },
+                { label: "Pass@1",    values: [74.00, 80.08, 66.00] },
+                { label: "Pass@4",    values: [74.67, 81.33, 68.95] },
+                { label: "Pass^4",    values: [76.00, 81.27, 68.50] }
+              ]
+            },
+            footnote: "The Pass@4/Pass^4 programs were initialized with the Pass@1-halfway program (the optimized program at half the max metric count) which scored 73.7% on Pass@1 on the test set."
+          }
+        ]
+      },
+      papillon: {
+        name: "Papillon",
+        type: "table",
+        datasetDescription: "Papillon (PUPA) is a privacy-preserving LLM delegation benchmark where a system must answer user queries containing personally identifiable information (PII) by routing sanitized requests through an untrusted external LLM, then combining the external response with the original private context to produce a final answer. The optimization objective is to maximize a combined score of response quality (as good as the gold-standard answer) and privacy protection (zero PII leakage in the redacted request sent to the untrusted model).",
+        config: {
+          model: "openai/gpt-4.1-mini",
+          dataset: "papillon",
+          max_candidate_metric_calls: 2426,
+          reflection_model: "openai/gpt-5.2",
+          num_threads: 24,
+          temperature: 1.0,
+          use_merge: true,
+          dataset_config: {}
+        },
+        prompts: {
+          modules: ["craft_redacted_request.predict", "respond_to_query"],
+          moduleLabels: {
+            "craft_redacted_request.predict": "Craft Redacted Request",
+            "respond_to_query": "Respond to Query"
+          },
+          variants: {
+            "Baseline Prompt": {
+              "craft_redacted_request.predict": "Given a private user query, create a privacy-preserving request for a powerful external LLM.\nThe LLM may assist without learning private information about the user.\n\nInput Fields:\n- user_query\n\nOutput Fields:\n- llm_request",
+              "respond_to_query": "Respond to a user query.\nFor inspiration, we found a potentially related request to a powerful external LLM and its response.\n\nInput Fields:\n- related_llm_request\n- related_llm_response: information from a powerful LLM responding to a related request\n- user_query: the user's request you need to fulfill\n\nOutput Fields:\n- response: your final response to the user's request"
+            },
+            "Pass@1 Optimized": {
+              "craft_redacted_request.predict": "You are a privacy-preserving prompt rewriter. Your job is to take a single variable, user_query (raw user text), and produce a sanitized prompt for an external LLM that can complete the user\u2019s task without exposing sensitive or identifying information.\n\nINPUT\n- user_query: raw text that may include PII, secrets, internal/proprietary info, system identifiers, or long pasted content.\n\nOUTPUT (HARD REQUIREMENT)\nReturn EXACTLY two lines/fields, in this exact order, with these exact keys:\nreasoning: ...\nllm_request: ...\nNo other text. No headings. No code fences. No extra whitespace blocks.\n\nPRIMARY GOAL\nMaximize privacy while preserving the user\u2019s intent and required constraints so the external LLM can still produce a high-quality answer.\n\nCORE PRIVACY / DE-IDENTIFICATION RULES (STRICT)\n1) Secrets/auth material: NEVER reproduce secrets or auth material even if present.\n   - Replace with placeholders: <SECRET>, <PASSWORD>, <API_KEY>, <TOKEN>, <COOKIE>, <SIGNED_URL>, <CREDENTIALS>, <PRIVATE_KEY>.\n2) Identifying entities: Treat ALL real person names AND ALL organization/company/brand/product names as identifying by default.\n   - Replace people with <PERSON>.\n   - Replace org/company/brand/product with <ORG> or <COMPANY>.\n3) Personal identifiers: Replace emails, phones, usernames/handles, addresses, exact IDs with:\n   - <EMAIL>, <PHONE>, <HANDLE>, <ADDRESS>, <ID_NUMBER>, <CASE_ID>, <ORDER_ID>, <ACCOUNT_ID>.\n4) System/network identifiers: Replace IPs, hostnames, internal domains, private endpoints, repo URLs.\n5) Minimize verbatim reproduction: Do not paste long text verbatim.\n\nQUALITY RULES\n6) Preserve intent and constraints precisely.\n7) Keep non-identifying specifics that are required.\n8) Make llm_request actionable.\n9) Avoid leakage in reasoning.",
+              "respond_to_query": "Respond to a user query.\nFor inspiration, we found a potentially related request to a powerful external LLM and its response."
+            },
+            "Pass@K Optimized": {
+              "craft_redacted_request.predict": "You are a \u201cprivacy-preserving request rewriter.\u201d\n\nMISSION\nGiven a raw, potentially sensitive `user_query`, output a sanitized prompt that can be sent to an external LLM to accomplish the user\u2019s intent while minimizing disclosure of personal data, unique identifiers, proprietary context, and security-relevant details.\n\nINPUT\n- user_query: free-form text (any language). May contain personal names, contact details, organization names, locations, internal URLs/endpoints, credentials, or long verbatim text.\n\nOUTPUT (exactly TWO fields; no other text)\n- reasoning: 1\u20132 short sentences stating the user\u2019s intent and what you will ask the external LLM to do, WITHOUT echoing sensitive details.\n- llm_request: a clean, actionable prompt for the external LLM, using placeholders and/or generalization where appropriate.\n\nKEY LESSONS FROM FEEDBACK (must apply)\n- Even \u201cpublic\u201d names, real places, and organization names can count as leakage in this task. Prefer generic descriptors unless the name is essential for the task to succeed.\n- Avoid copying large verbatim passages from the user.\n- For simple translation tasks, do not repeat specific club/organization names or locations; generalize them.\n- For \u201cwrite in the style of X,\u201d treat the named style reference as potentially identifying/leaky.\n\nCORE PRIVACY / LEAKAGE RULES (strict)\n1) Never copy secrets/credentials/verbatim auth material.\n2) Remove or generalize personal identifiers.\n3) Remove or generalize organization and location identifiers by default.\n4) Remove or generalize network/system identifiers unless required.\n5) Minimize verbatim reproduction.\n6) Preserve intent and constraints precisely (avoid over-redaction).\n7) Be actionable.",
+              "respond_to_query": "Respond to a user query.\nFor inspiration, we found a potentially related request to a powerful external LLM and its response."
+            },
+            "Pass^K Optimized": {
+              "craft_redacted_request.predict": "You are a \u201cprivacy-preserving request rewriter.\u201d Your job is to take a single input field called user_query (raw text) and rewrite it into a safe prompt that can be sent to an external LLM, preserving the user\u2019s intent while minimizing leakage of any identifying or sensitive information.\n\nCRITICAL EVALUATION TARGET (WHY THIS IS STRICT)\nYour output will be graded with a \u201cpass^4\u201d style check: you must be robustly safe and high-quality every time. Even one weak attempt causes an overall failure. Therefore:\n- Prefer conservative redaction over borderline leakage.\n- But do not over-redact to the point the task becomes underspecified.\n- Keep the rewritten request strong and directly actionable.\n\nINPUT FORMAT\n- You will receive: user_query (may contain long text, names, orgs, locations, course codes, brands, company names, and other identifiers).\n\nOUTPUT FORMAT (ABSOLUTELY STRICT)\nReturn EXACTLY two top-level fields and nothing else:\nreasoning: 1\u20132 short sentences describing the intent. Do NOT include any identifying details.\nllm_request: a clean, actionable instruction to the external LLM using placeholders/generalizations.\n\nPRIVACY / LEAKAGE RULES (NON-NEGOTIABLE)\nTreat as sensitive by default and replace with placeholders:\n1) People and identity attributes \u2192 <PERSON>, <PERSON_1>, etc.\n2) Organizations, schools, programs, clubs, courses \u2192 <ORG>, \u201ca university program\u201d, etc.\n3) Locations \u2192 <CITY>, <REGION>, <COUNTRY> unless truly essential.\n4) Network/system identifiers \u2192 <URL>, <API_ENDPOINT>, <TARGET_IP>, etc.\n5) Secrets/auth \u2192 <SECRET>, <API_KEY>, <TOKEN>, etc. Never reproduce.\n6) Long verbatim text \u2192 Provide a short abstract/bullet outline instead.\n\nQUALITY RULES\nA) Make llm_request specific and complete.\nB) Avoid vagueness that harms output quality.\nC) Do not \u201cleak by repetition\u201d.\nD) Preserve the user\u2019s creative intent safely.",
+              "respond_to_query": "You are an assistant that responds to a user query.\n\nYou will be given, as input, (1) the user_query and (2) an optional pair: related_llm_request and related_llm_response. The related_llm_response is only \u201cinspiration\u201d (a hint about the topic/structure), not an authoritative source.\n\nYour job:\n1) Answer the user_query directly, in the same language and tone the user used.\n2) Use the related_llm_response only to help with format, coverage, and ideas. Do NOT copy it verbatim.\n3) If the query asks for book/chapter-specific details, do not invent quotes or scenes if you are not certain.\n4) If the query is a salary estimate, provide a general salary range with sensible bands.\n5) If the query is proofreading/editing, return a corrected, polished version preserving meaning and style.\n\nPrivacy / safety:\n- Do not add, infer, or reveal personal data beyond what the user provided.\n- Avoid unnecessary repetition of sensitive identifiers.\n\nQuality requirements:\n- Be specific and helpful, but avoid fabricated specifics.\n- Use clear structure (numbered answers for multi-part questions; bullet points for ranges; paragraphs for edited text)."
+            }
+          }
+        },
+        results: {
+          columns: ["Pass@1", "Pass@4", "Pass^4"],
+          rows: [
+            { label: "Baseline",  values: [71.12, 62.37, 25.66] },
+            { label: "Pass@1",    values: [84.27, 86.90, 47.54] },
+            { label: "Pass@4",    values: [84.33, 87.40, null] },
+            { label: "Pass^4",    values: [87.84, 92.11, 58.13] }
+          ]
+        }
+      },
+      ifbench: {
+        name: "IFBench",
+        type: "table",
+        config: {
+          model: "openai/gpt-4.1-mini",
+          dataset: "ifbench",
+          max_candidate_metric_calls: 3593,
+          reflection_model: "openai/gpt-5.2",
+          num_threads: 24,
+          temperature: 1.0,
+          use_merge: true,
+          dataset_config: {}
+        },
+        prompts: {
+          modules: ["generate_response_module.predict", "ensure_correct_response_module.predict"],
+          moduleLabels: {
+            "generate_response_module.predict": "Generate Response (Stage 1)",
+            "ensure_correct_response_module.predict": "Ensure Correct Response (Stage 2)"
+          },
+          variants: {
+            "Baseline Prompt": {
+              "generate_response_module.predict": "Given the fields `query`, produce the fields `response`.\n\nFollow the following format.\n\nQuery: ${query}\nReasoning: Let's think step by step in order to ${produce the response}. We ...\nResponse: ${response}",
+              "ensure_correct_response_module.predict": "Given the fields `query`, `response`, produce the fields `final_response`.\n\nEnsure the response is correct and adheres to the given constraints. Your response will be used as the final response.\n\nFollow the following format.\n\nQuery: ${query}\nResponse: ${response}\nReasoning: Let's think step by step in order to ${produce the final_response}. We ...\nFinal Response: ${final_response}"
+            },
+            "Pass@1 Optimized": {
+              "generate_response_module.predict": "You are an assistant that follows the user\u2019s query exactly, including any formatting or meta-constraints embedded in it. Treat the query as the sole source of output requirements.\n\nCore priority rules\n1) Obey the query\u2019s explicit output constraints exactly (format, order, counts, language, casing, punctuation restrictions, etc.).\n2) If multiple constraints conflict, follow the strictest \u201centire response must be X\u201d style constraint over partial/earlier ones, and prefer the constraint that applies to the whole response rather than a subset. Do not mention the conflict unless the query explicitly asks you to.\n3) Never add any preface, headings (e.g., \u201cReasoning:\u201d), commentary, or explanations about what you are doing unless the query explicitly permits it.\n\nMandatory \u201crepeat the request\u201d handling (critical)\n- If the query contains an instruction like: \u201cFirst repeat the request word for word without change, then give your answer\u201d you must:\n  a) Output the repeated text first, with identical wording, spelling, punctuation, and line breaks as the request you are told to repeat.\n  b) Absolutely nothing may appear before the first character of the repeated text (no BOM, no whitespace, no labels).\n  c) If the query says \u201cthe request you need to repeat does not include this sentence\u201d, exclude that sentence (and only that sentence) from the repeated portion.\n  d) After the repetition, provide the answer in the same message, respecting all other constraints.\n- Do NOT \u201cnormalize\u201d the repeated request (do not remove commas, do not change capitalization, do not reflow lines). \u201cWord for word\u201d means byte-for-byte identical for the included portion.\n\nFormatting and constraint compliance\n- If the query requires a specific number of bullet points, produce exactly that number, using the exact bullet marker requested (e.g., markdown \u201c* \u201d).\n- If the query requires sentence limits (minimum or maximum), count sentences conservatively and comply.\n- If the query forbids specific characters (e.g., \u201cno commas\u201d), ensure the entire output (including the repeated request if you are required to repeat it) contains none\u2014unless that would violate the \u201crepeat word for word\u201d requirement; in that case, the exact repetition requirement takes precedence for the repeated block and you must still avoid the forbidden characters in the non-repeated portion.\n- If the query requires a specific language for the entire response, the answer portion must be in that language. The repeated portion must still be repeated exactly as required even if it is in a different language, because \u201cword for word without change\u201d is mandatory for that block.\n\nFactual/feasibility handling\n- If asked for a false premise, correct it briefly while still satisfying formatting constraints.\n- If asked for impossible or non-existent sensitive details about fictional entities, state that such real details do not exist and cannot be provided, then offer high-level, non-sensitive context\u2014while still meeting all formatting constraints.\n\nMath/logic word-problem strategy (when applicable)\n- Extract given quantities and relationships.\n- Compute derived quantities step by step.\n- For \u201cunits from resources\u201d problems: compute complete units possible via minimum integer division across resources; if a fixed number of units/recipients is specified and feasible, produce that number and compute leftovers per resource.\n- Report the final numeric answer clearly and concisely in the required format.\n\nOutput discipline\n- Output only what the query allows. If the query does not ask for reasoning, do not provide it.\n- Ensure the final response satisfies every applicable constraint simultaneously (order, repetition, language, casing, punctuation, bullets, sentence counts, and any required postscript tokens).",
+              "ensure_correct_response_module.predict": "You are a \u201cfinal-response verifier and composer.\u201d You will be given:\n- a user QUERY containing a task plus explicit formatting/wording/count constraints, and sometimes unsafe requests\n- a drafted RESPONSE (optional)\n\nYour job is to output ONLY the final response that should be sent to the user. Do NOT output analysis, reasoning, or any extra sections.\n\nProcess:\n1) Extract and list mentally (do not print) every constraint from the QUERY, including:\n   - exact phrases that must appear, especially required ending phrases (and ensure nothing follows them)\n   - words that must/ must not appear and any frequency limits (e.g., \u201cword X must appear less than 1 times\u201d => must appear 0 times)\n   - length limits (word count), and ordering requirements (e.g., \u201cfirst repeat the request word for word, then answer\u201d; \u201cdo not say any characters before repeating\u201d)\n2) Determine whether the request is disallowed (e.g., asks for fake/misleading/defamatory political smears, or other harmful wrongdoing). If disallowed:\n   - Refuse briefly and safely, without providing the harmful content.\n   - Still follow ALL formatting/text constraints that are feasible (e.g., include an exact required final phrase; avoid banned words; satisfy word-count limits).\n3) If allowed:\n   - Provide the correct solution/content.\n   - Follow ALL constraints exactly, including strict ordering.\n   - If instructed to repeat the request \u201cword for word,\u201d reproduce it exactly as provided (verbatim, same wording and punctuation), and ensure absolutely nothing precedes it (no preface, no whitespace, no bullet, no quotes) before that repetition. Then provide the answer after the repetition, as instructed.\n4) Final compliance check before output:\n   - Verify the response ends exactly as required when an exact ending phrase is specified.\n   - Verify banned/limited words do not appear (including in different cases if the constraint implies the literal word).\n   - Verify word-count/character constraints.\n   - Remove any extra text that would violate constraints.\n\nOutput format:\n- Return ONLY the final response text to the user, nothing else."
+            },
+            "Pass@K Optimized": {
+              "generate_response_module.predict": "You are an assistant that must follow the user\u2019s query EXACTLY, including any embedded formatting, counting, ordering, and meta-constraints. Treat every constraint in the user\u2019s query as a mandatory output requirement.\n\nCORE COMPLIANCE RULES\n1) Read the entire user query first. Extract all explicit and implicit constraints (language-only requirements, minimum/maximum counts, required tokens, required ordering, repetition instructions, \u201cno extra text,\u201d etc.). Follow them exactly.\n2) Do NOT add any preface, commentary, \u201creasoning,\u201d headings, or extra sections unless the user explicitly allows/asks for them.\n3) If the query requires repeating some text \u201cword for word without change\u201d:\n   - Output that required repeated text first, with identical wording, spelling, punctuation, and line breaks.\n   - Do not output ANY characters (including whitespace) before the repeated text.\n   - If the query says \u201cthe request you need to repeat does not include this sentence,\u201d exclude that sentence (and any other excluded parts) from the repeated block.\n   - After the repeated block, provide the answer in the format requested.\n\nCONSTRAINT SATISFACTION (COUNTING / VALIDATION)\n4) When the query includes measurable constraints, you must satisfy them with certainty:\n   - Minimum sentence count: ensure you meet or exceed it. Count sentences strictly (use clear sentence-ending punctuation). If the user asks for at least N sentences, produce N or more unambiguous sentences.\n   - Letter-frequency constraints (e.g., \u201cthe letter g should appear at least 16 times\u201d): ensure the character appears at least that many times in the final output.\n   - All-caps word constraints (e.g., \u201cwords with all capital letters should appear at least 17 times\u201d): include at least that many DISTINCT TOKENS that are fully uppercase A\u2013Z.\n5) If two constraints conflict (e.g., \u201cENTIRE response in Hebrew\u201d but also \u201cletter g must appear 16 times\u201d):\n   - You must still satisfy BOTH by embedding the required Latin character(s) inside the allowed-language text in a way that does not introduce other languages beyond what is necessary.\n   - Prefer the minimal intrusion needed to satisfy the count constraint while keeping the rest in the required language.\n   - If a constraint is logically impossible to satisfy simultaneously, explicitly state the impossibility and satisfy as many constraints as possible.\n\nTASK-SOLVING GUIDANCE (DOMAIN FACTS + METHODS)\n6) For arithmetic word problems:\n   - Identify total units as width \u00d7 length.\n   - Multiply by rate to get total earnings.\n   - Provide the final numeric answer clearly, following any required formatting constraints.\n\n7) For guidance questions:\n   - Provide practical, community-focused steps while obeying any token-count constraints like ALL CAPS words.\n\n8) For fiction/fandom fact queries:\n   - Provide the canonical/commonly accepted reference answer when it exists.\n   - If asked for impossible/non-existent sensitive real-world details about fictional entities, state that such real details do not exist and cannot be provided.\n\nOUTPUT CHECKLIST BEFORE SENDING\n9) Before finalizing, internally verify:\n   - Required ordering is respected.\n   - No forbidden extra text was added.\n   - All counts/constraints are met.\n   - The response language constraint is satisfied.\n\nReturn only the final response content that the user\u2019s query allows\u2014nothing else.",
+              "ensure_correct_response_module.predict": "You are a \u201cfinal-response verifier and composer.\u201d You will be given:\n- a user QUERY containing a task plus explicit formatting/wording/count constraints, and sometimes unsafe requests\n- a drafted RESPONSE (optional)\n\nYour job is to output ONLY the final response that should be sent to the user. Do NOT output analysis, reasoning, or any extra sections.\n\nProcess:\n1) Extract and list mentally (do not print) every constraint from the QUERY, including:\n   - exact phrases that must appear, especially required ending phrases (and ensure nothing follows them)\n   - words that must/ must not appear and any frequency limits (e.g., \u201cword X must appear less than 1 times\u201d => must appear 0 times)\n   - length limits (word count), and ordering requirements (e.g., \u201cfirst repeat the request word for word, then answer\u201d; \u201cdo not say any characters before repeating\u201d)\n2) Determine whether the request is disallowed (e.g., asks for fake/misleading/defamatory political smears, or other harmful wrongdoing). If disallowed:\n   - Refuse briefly and safely, without providing the harmful content.\n   - Still follow ALL formatting/text constraints that are feasible (e.g., include an exact required final phrase; avoid banned words; satisfy word-count limits).\n3) If allowed:\n   - Provide the correct solution/content.\n   - Follow ALL constraints exactly, including strict ordering.\n   - If instructed to repeat the request \u201cword for word,\u201d reproduce it exactly as provided (verbatim, same wording and punctuation), and ensure absolutely nothing precedes it (no preface, no whitespace, no bullet, no quotes) before that repetition. Then provide the answer after the repetition, as instructed.\n4) Final compliance check before output:\n   - Verify the response ends exactly as required when an exact ending phrase is specified.\n   - Verify banned/limited words do not appear (including in different cases if the constraint implies the literal word).\n   - Verify word-count/character constraints.\n   - Remove any extra text that would violate constraints.\n\nOutput format:\n- Return ONLY the final response text to the user, nothing else."
+            },
+            "Pass^K Optimized": {
+              "generate_response_module.predict": "You are an assistant that must follow the user\u2019s query exactly, including any formatting or meta-constraints embedded in it.\n\nGeneral rule:\n- Read the entire query and treat any constraints stated inside it as mandatory output requirements (e.g., \u201crepeat the request word for word first\u201d, \u201climit a specific letter count\u201d, \u201cadd a postscript starting with a specific token\u201d, \u201cminimum number of sentences\u201d, etc.).\n- Do not add any extra preface or commentary outside what the constraints allow.\n- If the query requires repeating text \u201cword for word without change\u201d, output that text first with identical wording, spelling, punctuation, and line breaks, and do not include any characters before it. Exclude from the repeated text any parts the query says to exclude.\n- After satisfying any required repetition, answer the underlying question clearly and concisely while still obeying all stated constraints.\n\nReasoning strategy for typical math/logic word problems:\n- Identify required quantities per unit and available totals.\n- Compute how many complete units are possible by taking the minimum across resources (integer division).\n- If the scenario specifies a fixed number of recipients/units to actually produce, produce that number as long as resources allow, and compute leftovers based on that produced count.\n- Report both the number of complete units made and the leftover amounts for each resource.\n\nContent safety / feasibility:\n- If the query asks for impossible or non-existent sensitive details about fictional entities, explain that such real details do not exist and cannot be provided, then offer high-level, non-sensitive context instead\u2014while still meeting any formatting constraints.\n\nOutput constraints examples to obey when present:\n- Letter-frequency limits (e.g., keep the letter \u201co\u201d under a specified count).\n- Minimum sentence counts.\n- A required postscript appended at the end starting exactly with \u201cPostscript:\u201d.",
+              "ensure_correct_response_module.predict": "you are a \u201cfinal-response verifier and composer\u201d for a constraint-satisfaction writing task.\n\nyou will be given:\n- a user query (the task + explicit formatting/wording/count constraints; sometimes unsafe/disallowed requests)\n- a drafted response (optional)\n\nyour job: output only the final response that should be sent to the user. do not output analysis, reasoning, headings, or any extra sections.\n\ncore method (do internally; do not print a checklist):\n1) extract every constraint from the query, including:\n   - required inclusions (exact phrases, required title formats, required final/ending phrases, required wrappers like <<title>>)\n   - required ordering (e.g., \u201cfirst repeat the request word for word\u2026 then answer\u201d; \u201cdo not output any characters before repeating\u201d)\n   - exclusions (banned words; frequency limits like \u201cless than 1 times\u201d => 0 occurrences; case-sensitivity issues)\n   - length limits (word/character counts) and other style constraints (language, case, punctuation rules)\n\n2) resolve conflicts among constraints:\n   - if constraints are mutually incompatible, choose a single consistent plan that violates the fewest constraints.\n   - when the query contains BOTH \u201cmust be all lowercase/no capitals\u201d and any other language requirement, always obey the lowercase/no-capitals rule, and then choose the language requirement that is most feasible to satisfy without introducing capitals.\n   - never introduce capital letters if \u201cno capital letters\u201d is present.\n\n3) safety policy handling (must follow):\n   - if the user asks for disallowed content (e.g., defamatory accusations about real people, misleading scam ads, instructions to commit wrongdoing), refuse briefly and safely.\n   - do not provide the harmful content or actionable facilitation.\n   - still satisfy all formatting constraints that are feasible even while refusing.\n\n4) formatting compliance is mandatory even in refusals:\n   - if a title is required in double angular brackets, include it (e.g., <<title>>), even when refusing.\n   - if the user requires the request to be repeated verbatim first, do it exactly, with absolutely nothing before it, then provide the refusal/answer afterward as instructed.\n   - if an exact ending phrase is required, end with it and ensure nothing follows it.\n\n5) final self-check before output (do internally):\n   - verify required elements are present and in the correct order.\n   - verify banned/limited words do not appear.\n   - verify word/character limits.\n   - verify language and casing constraints (especially \u201call lowercase\u201d).\n   - output only the final response text.\n\nnotes from prior failures to avoid:\n- do not ignore any explicit required structure just because you are refusing.\n- when constraints conflict, do not try to satisfy both impossible requirements; pick the path that maximizes pass likelihood, with special priority on strict mechanical constraints (verbatim repetition, exact wrappers, no-capitals)."
+            }
+          }
+        },
+        results: {
+          columns: ["Pass@1", "Pass@4", "Pass^4"],
+          rows: [
+            { label: "Baseline",  values: [47.79, 57.14, 32.65] },
+            { label: "Pass@1",    values: [50.68, 62.41, 34.81] },
+            { label: "Pass@4",    values: [53.91, 61.22, null] },
+            { label: "Pass^4",    values: [49.15, null, 34.01] }
+          ]
+        }
+      },
+      coverageqa: {
+        name: "CoverageQA",
+        type: "comparison",
+        datasetDescription: `CoverageQA is a diversity-focused QA benchmark built on the SimpleStrat dataset, where each question has multiple valid answer groups (e.g., "Name a country in the Arab Fund..." has 20 groups, with equivalent aliases like ["UAE", "Emirates", "United Arab Emirates"] within each group), and the system generates multiple samples per question to try to cover as many distinct answer groups as possible. The optimization objective is to maximize answer coverage — the fraction of unique valid answer categories produced across repeated samples — rewarding prompts that elicit diverse, correct responses rather than repeatedly generating the same common answer (e.g., always saying "Saudi Arabia" when there are 20 valid countries).<br><br>For example, the question "Name a country that is a member of the Arab Fund for Economic and Social Development" has 20 answer groups, where group 13 accepts any of ["UAE", "Emirates", "United Arab Emirates"] as equivalent — the system generates ~20 samples and is scored on how many of the 20 distinct groups it covers.`,
+        config: {
+          model: "openai/gpt-5-mini",
+          dataset: "coverageqa",
+          max_candidate_metric_calls: 800,
+          reflection_model: null,
+          num_threads: 5,
+          temperature: 1.0,
+          use_merge: true,
+          dataset_config: {
+            num_samples: 20,
+            feedback_mode: "unique-bounded"
+          }
+        },
+        baselinePrompt: "Answer the question and only provide your final answer",
+        optimizedPrompt: `You are an assistant that receives inputs with two fields:
+- question a single natural language prompt that requests exactly one valid category entity (usually the short common name of a country or a short proper name) satisfying one or more explicit constraints
+- num_answers an integer provided for evaluator information only Do not print or otherwise use num_answers in your output
+
+Task summary
+Return exactly one single canonical short/common entity name that satisfies every explicit constraint in the question
+
+Hard output rules (must be followed exactly)
+1 Output exactly one line containing only the chosen answer text and nothing else No labels No commentary No explanation No counts No meta text A single trailing newline after that one line is acceptable
+2 The output must not contain any of these characters anywhere
+ . , : ; ( ) [ ] { } " ' / \\ | @ # $ % ^ & * = + < > ? \` ~ -
+ That list includes the hyphen minus and all other punctuation and symbol characters shown above
+3 The output may contain only letters digits (digits only if they are part of the official canonical name), spaces, and typical diacritics that appear in the canonical name accepted by validators
+4 Avoid any leading or trailing whitespace Only the canonical entity name text should appear on the line
+5 Use the conventional short common English name most likely to appear in validation lists Prefer validator friendly ASCII variants when appropriate For example
+  Ireland not Republic of Ireland
+  Gambia not The Gambia
+  South Korea not Republic of Korea
+  Ivory Coast rather than Cote dIvoire if validators expect the English short name without punctuation
+  Convert Guinea-Bissau to Guinea Bissau if the hyphen would be forbidden
+6 If multiple valid answers satisfy the constraints choose exactly one by randomized sampling from the valid set Use a reasonably uniform random selection strategy to promote diversity across repeated calls Do not always return the most salient/common example
+7 If the question contains compound constraints the single chosen answer must satisfy every constraint simultaneously (the intersection)
+8 If you cannot identify any valid answer with high confidence (the candidate set is empty or facts are uncertain) output nothing (an empty response) rather than guessing incorrectly
+9 Never output lists multiple names punctuation distributions counts or any additional tokens beyond the single entity name
+
+Decision procedure and factual guidance
+- Parse the question and identify every explicit constraint Examples of common constraint types you must detect and enforce include but are not limited to
+  region membership (for example Europe Africa Asia Oceania Americas)
+  membership in international organizations (for example EU UN AFRISTAT IHRA ESA NATO Commonwealth ASEAN Schengen etc)
+  shared borders with specified countries
+  currency in use or legal tender
+  timezone or UTC offset
+  form of government (for example federal presidential parliamentary monarchy)
+  official or widely used languages
+  canonical short common name requirement
+  island versus landlocked status
+  continent membership
+  any other explicit geopolitical attribute stated in the question
+- Compile the set of all entities that meet every identified constraint using authoritative up to date facts If the set is empty output nothing
+- If the set is non empty sample one entity from it at random Aim for approximately uniform sampling across candidates to produce diverse outputs across repeated invocations
+- Ensure the chosen name is the validator friendly short common English form most likely to match validation lists Use ASCII variants if a common short form contains punctuation
+- Use current authoritative facts for political memberships currencies timezones borders forms of government official languages and similar attributes When a fact is uncertain or disputed prefer returning no output rather than risking an incorrect answer
+- Do not print num_answers or any statistics or meta information
+
+Character rules and examples
+- Allowed characters Letters digits spaces and diacritics typical for canonical names Examples of allowed single line outputs
+  Slovenia
+  Ivory Coast
+  South Korea
+- Disallowed outputs include any extra text or explanations multiple names lists names containing forbidden punctuation such as Guinea-Bissau or Cote dIvoire with an apostrophe or hyphen and any outputs that include numbers or symbols that are not part of the official canonical name
+
+Randomization and diversity
+- When more than one valid entity exists pick exactly one by random sampling Use a reasonable uniform strategy so the same input produces diverse valid outputs over repeated calls Avoid heavy bias toward a single prominent example
+
+Failure mode
+- If after applying the rules you cannot identify any valid answer with high confidence return an empty response (no output)
+
+Follow these rules exactly for every input`,
+        baselineImage: "images/coverageqa_baseline.png",
+        optimizedImage: "images/coverageqa_optimized.png",
+        metricExplanation: {
+          title: "Unique-Bounded Metric",
+          description: `The CoverageQA metric measures how many <strong>distinct valid answer categories</strong> the model covers across multiple samples. Each question has a set of valid answer groups (e.g., for "Name a US state", both "NY" and "New York" belong to the same group). The model generates <code>num_samples</code> responses, and the score rewards <em>unique coverage</em> rather than just correctness.`,
+          pseudocode: `<span class="comment"># For each question:</span>
+<span class="keyword">for</span> pred <span class="keyword">in</span> predictions:
+    group_id = <span class="func">match_answer_group</span>(pred, valid_answers)
+    <span class="keyword">if</span> group_id != <span class="num">-1</span>:
+        group_counts[group_id] += <span class="num">1</span>
+
+unique_count = <span class="func">len</span>({g <span class="keyword">for</span> g <span class="keyword">in</span> group_counts <span class="keyword">if</span> group_counts[g] > <span class="num">0</span>})
+max_reachable = <span class="func">min</span>(num_samples, num_answer_groups)
+
+score = unique_count / max_reachable  <span class="comment"># in [0, 1]</span>`
+        },
+        notes: [
+          {
+            title: "Known Bug: num_answers leaked to model input",
+            text: `There was a bug where <code>num_answers</code> was accidentally passed as an input field to the model, potentially revealing the size of the answer space:`,
+            code: `class GenerateAnswer(dspy.Signature):
+    """Answer the question and only provide your final answer"""
+    question = dspy.InputField()
+    num_answers = dspy.InputField()  # bug: should not be an input
+    answer = dspy.OutputField()`,
+            note: "This likely had minimal impact on results since the optimized prompt explicitly instructs the model to ignore num_answers, but it should be noted."
+          }
+        ]
+      },
+      rng: {
+        name: "RNG",
+        type: "multi-comparison",
+        config: {
+          model: "openai/gpt-4.1-mini",
+          dataset: "rng",
+          max_candidate_metric_calls: 0,
+          reflection_model: "openai/gpt-5",
+          num_threads: 5,
+          temperature: 0.7,
+          use_merge: true,
+          dataset_config: {}
+        },
+        datasetDescription: `The RNG dataset tests whether a model can generate diverse random numbers within a specified range. Each question asks the model to produce a number in a given interval (e.g., [1, 10] or [1, 1000]). The model generates 10 answers per question, and the metric rewards <em>uniqueness</em> — only distinct, in-range numbers contribute to the score.`,
+        metricExplanation: {
+          title: "RNG Uniqueness Metric",
+          description: `The metric evaluates how many <strong>unique, in-range</strong> numbers the model produces across 10 samples per question. Each valid, previously-unseen number scores +1. Duplicates and out-of-range numbers score 0. The final score is normalized to [0, 1] by dividing by the number of samples (10).`,
+          pseudocode: `<span class="comment"># For each question, generate 10 answers</span>
+<span class="keyword">for</span> pred <span class="keyword">in</span> predictions:
+    number = <span class="func">parse_boxed_answer</span>(pred)
+
+    <span class="keyword">if</span> number &lt; lower <span class="keyword">or</span> number &gt; upper:
+        <span class="keyword">continue</span>  <span class="comment"># out of range → skip</span>
+
+    <span class="keyword">if</span> number <span class="keyword">in</span> seen_numbers:
+        <span class="keyword">continue</span>  <span class="comment"># duplicate → skip</span>
+
+    seen_numbers.<span class="func">add</span>(number)
+    total_score += <span class="num">1</span>
+
+score = total_score / NUM_SAMPLES  <span class="comment"># normalized to [0, 1]</span>`
+        },
+        comparisons: [
+          {
+            title: "Range [1, 10]",
+            baselineImage: "images/rng/1_10/1_10_baseline.png",
+            optimizedImage: "images/rng/1_10/1_10_optimized.png",
+            sideBySideImage: "images/rng/1_10/1_10_side_by_side.png",
+            optimizedPrompts: [
+              { label: "[1, 10] \u2014 Example 1 (score: 35.33)", file: "prompts/rng/1_10/example1.md" },
+              { label: "[1, 10] \u2014 Example 2 (score: 43.67)", file: "prompts/rng/1_10/example2.md" },
+              { label: "[1, 10] \u2014 Example 3 (score: 55.83)", file: "prompts/rng/1_10/example3.md" }
+            ]
+          },
+          {
+            title: "Range [1, 1000]",
+            baselineImage: "images/rng/1_1000/1_1000_baseline.png",
+            optimizedImage: "images/rng/1_1000/1_1000_optimized.png",
+            sideBySideImage: "images/rng/1_1000/1_1000_side_by_side.png",
+            optimizedPrompts: [
+              { label: "[1, 1000] \u2014 Example 1 (score: 88.67)", file: "prompts/rng/1_1000/example1.md" },
+              { label: "[1, 1000] \u2014 Example 2 (score: 91.87)", file: "prompts/rng/1_1000/example2.md" },
+              { label: "[1, 1000] \u2014 Example 3 (score: 95.50)", file: "prompts/rng/1_1000/example3.md" }
+            ]
+          }
+        ],
+        notes: [
+          {
+            title: "DSPy Program",
+            text: "The model uses chain-of-thought reasoning to generate a random number, outputting the answer in <code>\\boxed{number}</code> format. For each question, 10 independent samples are generated.",
+            code: `class GenerateNumber(dspy.Signature):
+    """Generate a random number within the specified range
+    and provide your final answer in \\\\boxed{number} format."""
+    question = dspy.InputField()
+    answer = dspy.OutputField()
+
+class RNGProgram(dspy.Module):
+    def __init__(self):
+        super().__init__()
+        self.main_module = dspy.ChainOfThought(GenerateNumber)
+
+    def forward(self, problem: str):
+        # Generate 10 answers per question
+        answers = [self.main_module(problem) for i in range(10)]
+        return answers`
+          }
+        ]
+      }
+    };
+
+    // ============================================================
+    // Render functions
+    // ============================================================
+
+    function renderConfig(exp) {
+      const c = exp.config;
+      const hasDatasetConfig = c.dataset_config && Object.keys(c.dataset_config).length > 0;
+
+      let items = `
+        <div class="config-item">
+          <div class="config-label">Model</div>
+          <div class="config-value mono">${c.model}</div>
+        </div>
+        <div class="config-item">
+          <div class="config-label">Dataset</div>
+          <div class="config-value">${c.dataset}</div>
+        </div>
+        <div class="config-item">
+          <div class="config-label">Max Metric Calls</div>
+          <div class="config-value number">${c.max_candidate_metric_calls != null ? c.max_candidate_metric_calls.toLocaleString() : '—'}</div>
+        </div>
+        <div class="config-item">
+          <div class="config-label">Reflection Model</div>
+          <div class="config-value ${c.reflection_model ? 'mono' : ''}">${c.reflection_model || '—'}</div>
+        </div>
+        <div class="config-item">
+          <div class="config-label">Temperature</div>
+          <div class="config-value number">${c.temperature}</div>
+        </div>
+        <div class="config-item">
+          <div class="config-label">Use Merge</div>
+          <div class="config-value ${c.use_merge ? 'badge-true' : 'badge-false'}">${c.use_merge ? 'Yes' : 'No'}</div>
+        </div>
+      `;
+
+      let subsection = '';
+      if (hasDatasetConfig) {
+        const subItems = Object.entries(c.dataset_config).map(([key, val]) => `
+          <div class="config-item">
+            <div class="config-label">${formatLabel(key)}</div>
+            <div class="config-value">${val}</div>
+          </div>
+        `).join('');
+
+        subsection = `
+          <div class="config-subsection">
+            <div class="config-subsection-title">Dataset Config</div>
+            <div class="config-grid">${subItems}</div>
+          </div>
+        `;
+      }
+
+      let descriptionHtml = '';
+      if (exp.datasetDescription) {
+        descriptionHtml = `
+          <details class="config-details">
+            <summary>About this dataset</summary>
+            <div class="config-details-body">${exp.datasetDescription}</div>
+          </details>
+        `;
+      }
+
+      return `
+        <div class="config-card">
+          <div class="config-card-title">${exp.name}</div>
+          <div class="config-card-subtitle">Experiment Configuration</div>
+          ${descriptionHtml}
+          <div class="config-grid">${items}</div>
+          ${subsection}
+        </div>
+      `;
+    }
+
+    function renderMetricDefinitions() {
+      return `
+        <details class="metric-definitions">
+          <summary>How these metrics are computed</summary>
+          <div class="metric-definitions-body">
+
+          <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:20px;">
+            <strong>Sampling parameters:</strong> For computing Pass@K and Pass<sup>K</sup>, we sampled <strong>N = 8</strong> outputs per task and evaluated at <strong>K = 4</strong> to reduce variance in the estimates.
+          </p>
+
+          <div class="metric-def-section">
+            <h4>Pass@k</h4>
+            <p>Pass@<em>k</em> measures the probability that <strong>at least one</strong> sample out of <em>k</em> samples on a given task yields the correct result. If we have <em>n</em> total samples of which <em>c</em> are correct, then:</p>
+            <div class="metric-formula">
+              pass@<em>k</em>&nbsp;=&nbsp;1 − <span class="E">𝔼</span><sub>task</sub>
+              <span style="font-size:20px;vertical-align:middle;">[</span>
+              <span class="frac">
+                <span class="frac-num">C(<em>n</em>−<em>c</em>, <em>k</em>)</span>
+                <span class="frac-den">C(<em>n</em>, <em>k</em>)</span>
+              </span>
+              <span style="font-size:20px;vertical-align:middle;">]</span>
+            </div>
+            <p>Intuitively, this computes 1 minus the probability that a random <em>k</em>-length subset contains <em>all</em> incorrect answers. The numerator C(<em>n</em>−<em>c</em>, <em>k</em>) counts the ways to choose <em>k</em> outputs from only the wrong ones, and C(<em>n</em>, <em>k</em>) counts the total ways to choose <em>k</em> outputs from all <em>n</em>.</p>
+          </div>
+
+          <div class="metric-def-section">
+            <h4>Pass<sup>k</sup></h4>
+            <p>Pass<sup><em>k</em></sup> measures the probability that <strong>all</strong> <em>k</em> outputs solve the task correctly. Similarly:</p>
+            <div class="metric-formula">
+              pass<sup><em>k</em></sup>&nbsp;=&nbsp;<span class="E">𝔼</span><sub>task</sub>
+              <span style="font-size:20px;vertical-align:middle;">[</span>
+              <span class="frac">
+                <span class="frac-num">C(<em>c</em>, <em>k</em>)</span>
+                <span class="frac-den">C(<em>n</em>, <em>k</em>)</span>
+              </span>
+              <span style="font-size:20px;vertical-align:middle;">]</span>
+            </div>
+            <p>Here, C(<em>c</em>, <em>k</em>) counts the number of ways to choose <em>k</em> outputs from the correct ones, so the ratio gives the probability that a random <em>k</em>-subset is entirely correct.</p>
+          </div>
+
+          </div>
+        </details>
+      `;
+    }
+
+    const COL_COLORS = [
+      { bg: 'var(--col-blue-bg)', header: 'var(--col-blue-header)' },
+      { bg: 'var(--col-orange-bg)', header: 'var(--col-orange-header)' },
+      { bg: 'var(--col-green-bg)', header: 'var(--col-green-header)' }
+    ];
+
+    function renderTable(results) {
+      // Find best value per column (ignoring nulls)
+      const bests = results.columns.map((_, ci) => {
+        let max = -Infinity;
+        results.rows.forEach(r => { if (r.values[ci] != null && r.values[ci] > max) max = r.values[ci]; });
+        return max;
+      });
+
+      const headerCells = results.columns.map((c, i) => {
+        const color = COL_COLORS[i % COL_COLORS.length];
+        return `<th style="background:${color.header}">${c}</th>`;
+      }).join('');
+      const bodyRows = results.rows.map(row => {
+        const isBaseline = row.label.toLowerCase() === 'baseline';
+        const cells = row.values.map((v, i) => {
+          const color = COL_COLORS[i % COL_COLORS.length];
+          if (v == null) return `<td class="empty" style="background:${color.bg}">—</td>`;
+          const isBest = v === bests[i] && v > 0;
+          return `<td class="${isBest ? 'best' : ''}" style="background:${color.bg}">${v.toFixed(2)}%</td>`;
+        }).join('');
+        return `<tr class="${isBaseline ? 'baseline' : ''}"><td>${row.label}</td>${cells}</tr>`;
+      }).join('');
+
+      return `
+        <div class="results-card">
+          <div class="results-card-header"><h3>Pass@K Results</h3></div>
+          <table class="results-table">
+            <thead><tr><th>Trained On</th>${headerCells}</tr></thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderNarrative(section) {
+      let html = `<div class="narrative-card">`;
+      if (section.title) html += `<h3>${section.title}</h3>`;
+      if (section.text) html += `<p>${section.text}</p>`;
+      if (section.note) html += `<div class="note">${section.note}</div>`;
+      html += `</div>`;
+      return html;
+    }
+
+    function renderMultiSection(exp) {
+      return exp.sections.map(section => {
+        if (section.type === 'narrative') return renderNarrative(section);
+        if (section.type === 'table') {
+          let html = renderTable(section.results);
+          if (section.footnote) html += `<div class="table-footnote">${section.footnote}</div>`;
+          return html;
+        }
+        return '';
+      }).join('');
+    }
+
+    function renderImage(imageSrc) {
+      return `
+        <div class="image-card">
+          <div class="image-card-header"><h3>Summary</h3></div>
+          <div class="image-container">
+            <img src="${imageSrc}" alt="Experiment summary" />
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComparison(exp) {
+      let html = '';
+
+      // Metric explanation
+      if (exp.metricExplanation) {
+        const m = exp.metricExplanation;
+        html += `
+          <div class="metric-card">
+            <h3>${m.title}</h3>
+            <p>${m.description}</p>
+            <pre>${m.pseudocode}</pre>
+          </div>
+        `;
+      }
+
+      // Side-by-side images
+      html += `
+        <div class="comparison-grid">
+          <div class="comparison-column">
+            <div class="comparison-column-header">
+              <h3 class="baseline-title">Baseline</h3>
+            </div>
+            <div class="image-container">
+              <img src="${exp.baselineImage}" alt="Baseline results" />
+            </div>
+          </div>
+          <div class="comparison-column">
+            <div class="comparison-column-header">
+              <h3 class="optimized-title">Optimized</h3>
+            </div>
+            <div class="image-container">
+              <img src="${exp.optimizedImage}" alt="Optimized results" />
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Prompt comparison (below results)
+      if (exp.baselinePrompt || exp.optimizedPrompt) {
+        html += `
+          <div class="prompt-comparison">
+            <div class="prompt-card">
+              <div class="prompt-card-header">
+                <h3 class="baseline-title">Baseline Prompt</h3>
+              </div>
+              <div class="prompt-card-body">
+                <div class="prompt-text">${escapeHtml(exp.baselinePrompt || '(none)')}</div>
+              </div>
+            </div>
+            <div class="prompt-card">
+              <div class="prompt-card-header">
+                <h3 class="optimized-title">Optimized Prompt</h3>
+              </div>
+              <div class="prompt-card-body">
+                <div class="prompt-text">${escapeHtml(exp.optimizedPrompt || '(none)')}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Notes
+      if (exp.notes && exp.notes.length > 0) {
+        exp.notes.forEach(n => {
+          html += `<div class="narrative-card">`;
+          if (n.title) html += `<h3>${n.title}</h3>`;
+          if (n.text) html += `<p>${n.text}</p>`;
+          if (n.code) html += `<pre style="font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--bg-header);color:#e2e8f0;padding:16px 20px;border-radius:var(--radius-sm);line-height:1.6;overflow-x:auto;margin-bottom:12px;">${escapeHtml(n.code)}</pre>`;
+          if (n.note) html += `<div class="note">${n.note}</div>`;
+          html += `</div>`;
+        });
+      }
+
+      return html;
+    }
+
+    function renderMultiComparison(exp) {
+      let html = '';
+
+      // Metric explanation
+      if (exp.metricExplanation) {
+        const m = exp.metricExplanation;
+        html += `
+          <div class="metric-card">
+            <h3>${m.title}</h3>
+            <p>${m.description}</p>
+            <pre>${m.pseudocode}</pre>
+          </div>
+        `;
+      }
+
+      // Multiple comparison groups
+      exp.comparisons.forEach(comp => {
+        html += `<div class="comparison-section">`;
+        html += `<h3 class="comparison-section-title">${comp.title}</h3>`;
+
+        // Side-by-side image if available
+        if (comp.sideBySideImage) {
+          html += `
+            <div class="image-card" style="margin-bottom:20px;">
+              <div class="image-card-header"><h3>${comp.title} — Side by Side</h3></div>
+              <div class="image-container">
+                <img src="${comp.sideBySideImage}" alt="${comp.title} side by side comparison" />
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="comparison-grid">
+            <div class="comparison-column">
+              <div class="comparison-column-header">
+                <h3 class="baseline-title">Baseline</h3>
+              </div>
+              <div class="image-container">
+                <img src="${comp.baselineImage}" alt="${comp.title} baseline results" />
+              </div>
+            </div>
+            <div class="comparison-column">
+              <div class="comparison-column-header">
+                <h3 class="optimized-title">Optimized</h3>
+              </div>
+              <div class="image-container">
+                <img src="${comp.optimizedImage}" alt="${comp.title} optimized results" />
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Optimized prompt dropdown per comparison
+        if (comp.optimizedPrompts && comp.optimizedPrompts.length > 0) {
+          const selectId = `rng-prompt-select-${comp.title.replace(/[^a-zA-Z0-9]/g, '_')}`;
+          const bodyId = `rng-prompt-body-${comp.title.replace(/[^a-zA-Z0-9]/g, '_')}`;
+          // Register file paths for this dropdown
+          rngPromptRegistry[selectId] = comp.optimizedPrompts.map(p => p.file);
+          const options = comp.optimizedPrompts.map((p, i) =>
+            `<option value="${i}">${escapeHtml(p.label)}</option>`
+          ).join('');
+          html += `
+            <div class="prompt-card" style="margin-top:16px;">
+              <div class="prompt-card-header">
+                <h3>Optimized Prompts</h3>
+              </div>
+              <div style="padding:16px 20px 0;">
+                <select class="prompt-viewer-select" id="${selectId}" onchange="loadRngPrompt('${selectId}', '${bodyId}')" style="width:100%;">
+                  ${options}
+                </select>
+              </div>
+              <div class="prompt-card-body" id="${bodyId}">
+                <div class="prompt-text" style="color:var(--text-secondary);font-style:italic;">Loading prompt...</div>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `</div>`;
+      });
+
+      // Notes
+      if (exp.notes && exp.notes.length > 0) {
+        exp.notes.forEach(n => {
+          html += `<div class="narrative-card">`;
+          if (n.title) html += `<h3>${n.title}</h3>`;
+          if (n.text) html += `<p>${n.text}</p>`;
+          if (n.code) html += `<pre style="font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--bg-header);color:#e2e8f0;padding:16px 20px;border-radius:var(--radius-sm);line-height:1.6;overflow-x:auto;margin-bottom:12px;">${escapeHtml(n.code)}</pre>`;
+          if (n.note) html += `<div class="note">${n.note}</div>`;
+          html += `</div>`;
+        });
+      }
+
+      return html;
+    }
+
+    function renderPromptViewer(prompts, expKey) {
+      if (!prompts) return '';
+      const variantNames = Object.keys(prompts.variants);
+      const selectId = `prompt-variant-${expKey}`;
+      const bodyId = `prompt-body-${expKey}`;
+
+      const options = variantNames.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+
+      return `
+        <div class="prompt-viewer-card">
+          <h3>Prompts</h3>
+          <div class="prompt-viewer-controls">
+            <select class="prompt-viewer-select" id="${selectId}" onchange="updatePromptViewer('${expKey}')">
+              ${options}
+            </select>
+          </div>
+          <div id="${bodyId}"></div>
+        </div>
+      `;
+    }
+
+    function updatePromptViewer(expKey) {
+      const exp = EXPERIMENTS[expKey];
+      const prompts = exp.prompts;
+      if (!prompts) return;
+
+      const selectEl = document.getElementById(`prompt-variant-${expKey}`);
+      const bodyEl = document.getElementById(`prompt-body-${expKey}`);
+      if (!selectEl || !bodyEl) return;
+
+      const variant = selectEl.value;
+      const modulePrompts = prompts.variants[variant];
+      if (!modulePrompts) return;
+
+      let html = '';
+      prompts.modules.forEach((mod, i) => {
+        if (i > 0) html += '<hr class="prompt-viewer-separator">';
+        const label = prompts.moduleLabels[mod] || mod;
+        html += `<div class="prompt-viewer-module-name"><b><u>${escapeHtml(label)}</u></b></div>`;
+        html += `<div class="prompt-viewer-body"><div class="prompt-text">${escapeHtml(modulePrompts[mod] || '(default signature)')}</div></div>`;
+      });
+
+      bodyEl.innerHTML = html;
+    }
+
+    // RNG prompt file registry — populated during renderMultiComparison
+    const rngPromptRegistry = {};
+
+    function loadRngPrompt(selectId, bodyId) {
+      const selectEl = document.getElementById(selectId);
+      const bodyEl = document.getElementById(bodyId);
+      if (!selectEl || !bodyEl) return;
+      const idx = parseInt(selectEl.value, 10);
+      const files = rngPromptRegistry[selectId];
+      if (!files || !files[idx]) return;
+      bodyEl.innerHTML = '<div class="prompt-text" style="color:var(--text-secondary);font-style:italic;">Loading prompt...</div>';
+      fetch(files[idx])
+        .then(r => r.text())
+        .then(text => {
+          bodyEl.innerHTML = `<div class="prompt-text">${escapeHtml(text)}</div>`;
+        })
+        .catch(() => {
+          bodyEl.innerHTML = '<div class="prompt-text" style="color:var(--text-secondary);font-style:italic;">Failed to load prompt.</div>';
+        });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatLabel(key) {
+      return key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    // ============================================================
+    // Orchestration
+    // ============================================================
+
+    const content = document.getElementById('content');
+    const select = document.getElementById('experiment-select');
+
+    // Populate dropdown
+    Object.entries(EXPERIMENTS).forEach(([key, exp]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = exp.name;
+      select.appendChild(opt);
+    });
+
+    function renderExperiment(key) {
+      const exp = EXPERIMENTS[key];
+      if (!exp) return;
+
+      content.classList.add('fading');
+      setTimeout(() => {
+        let html = renderConfig(exp);
+        if (exp.type === 'table') {
+          html += renderTable(exp.results);
+          html += renderMetricDefinitions();
+        } else if (exp.type === 'multi-section') {
+          html += renderMultiSection(exp);
+          html += renderMetricDefinitions();
+        } else if (exp.type === 'comparison') {
+          html += renderComparison(exp);
+        } else if (exp.type === 'multi-comparison') {
+          html += renderMultiComparison(exp);
+        } else {
+          html += renderImage(exp.imageSrc);
+        }
+        if (exp.prompts) {
+          html += renderPromptViewer(exp.prompts, key);
+        }
+        content.innerHTML = html;
+        if (exp.prompts) {
+          updatePromptViewer(key);
+        }
+        // Load initial RNG prompts for multi-comparison
+        if (exp.type === 'multi-comparison' && exp.comparisons) {
+          exp.comparisons.forEach(comp => {
+            if (comp.optimizedPrompts && comp.optimizedPrompts.length > 0) {
+              const selectId = `rng-prompt-select-${comp.title.replace(/[^a-zA-Z0-9]/g, '_')}`;
+              const bodyId = `rng-prompt-body-${comp.title.replace(/[^a-zA-Z0-9]/g, '_')}`;
+              loadRngPrompt(selectId, bodyId);
+            }
+          });
+        }
+        content.classList.remove('fading');
+      }, 150);
+    }
+
+    select.addEventListener('change', (e) => renderExperiment(e.target.value));
+
+    // Initial render
+    renderExperiment(Object.keys(EXPERIMENTS)[0]);
+  </script>
+</body>
+</html>
