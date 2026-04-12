@@ -1203,6 +1203,30 @@ class RNGProgram(dspy.Module):
         digitRange: [1, 2, 3, 4, 5, 6, 7, 8, 9],
         sections: [
           {
+            id: "logit_delta",
+            title: "Why Did Digit Probabilities Shift?",
+            image: "images/dla/logit_delta_by_digit.png",
+            analysis: `<p>This is the central explanatory plot. The <strong>top panel</strong> shows the total logit shift (Δ = optimized − seed) for each digit, stacked by which component caused it — attention heads (red), MLP+MoE blocks (blue), or the token embedding (green). The <strong>bottom panel</strong> shows the actual observed probability change in percentage points, so you can match mechanism to outcome.</p>
+<p><strong>Key findings:</strong></p>
+<ul>
+  <li><strong>Digit 7 lost ~180 logit units</strong> of attention contribution — by far the largest change. This is almost entirely due to a single head (<code>L28H7</code>) being neutralized by the optimized prompt. MLP contribution to digit 7 is comparatively small, meaning the 7-bias is an <em>attention circuit</em>, not baked into feedforward weights.</li>
+  <li><strong>Digits 2, 3, and 8 each gained ~30–40 logit units</strong> from attention, which is why their probabilities jumped from near-zero to 20–37%. The gains are spread across several early-layer heads rather than one dominant head.</li>
+  <li><strong>MLP+MoE contributions are nearly identical between prompts</strong> for every digit — the bars are almost symmetric around zero. This tells us the MLP weights encode a stable digit-preference that the system prompt cannot easily override. The optimization works almost entirely through the attention mechanism.</li>
+  <li><strong>Digits 1, 4, 5, 6 remain suppressed</strong> under both prompts — neither attention nor MLP shifts significantly for these digits, meaning the optimization found no pathway to increase their probability.</li>
+</ul>`
+          },
+          {
+            id: "key_heads",
+            title: "Which Heads Drive the Shift — and Why These Digits?",
+            image: "images/dla/key_heads_across_digits.png",
+            analysis: `<p>This plot shows the top 6 attention heads ranked by total |ΔDLA| summed across all digits. For each head, bars show its DLA score for every digit 1–9 under seed (red) and optimized (blue) prompts. This directly explains <em>why</em> digits 2, 3, and 8 specifically benefited — it comes down to each head's intrinsic digit selectivity.</p>
+<p><strong>Reading each panel:</strong></p>
+<ul>
+  <li><strong><code>L28H7</code> (top):</strong> extremely selective for digit 7 under the seed prompt — large positive score only for 7, near-zero for everything else. The optimized prompt collapses this score to near-zero across the board. This head is a dedicated "digit 7 booster" that the optimization neutralizes.</li>
+  <li><strong><code>L0H3</code>, <code>L12H10</code>, <code>L0H13</code>, <code>L21H8</code>, <code>L1H4</code>:</strong> these heads are amplified by the optimized prompt. Critically, their intrinsic selectivity (visible from the seed bars) already favors digits 2, 3, and 8 over others. The optimized prompt doesn't <em>create</em> new circuits — it <em>amplifies existing heads</em> that happen to prefer the digits that end up gaining probability. This is why the optimization stalls at 2/3/8 rather than achieving true uniformity: there are no heads with strong innate affinity for digits 1, 4, 5, or 6 available to amplify.</li>
+</ul>`
+          },
+          {
             id: "prob",
             title: "Digit Probability Distributions",
             image: "images/dla/digit_probability_comparison.png",
