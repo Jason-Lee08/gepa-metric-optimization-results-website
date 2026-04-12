@@ -1186,6 +1186,102 @@ class RNGProgram(dspy.Module):
         return answers`
           }
         ]
+      },
+      dla: {
+        name: "DLA (Mechanistic)",
+        type: "dla",
+        config: {
+          model: "google/gemma-4-26B-A4B-it",
+          dataset: "rng [1, 10]",
+          max_candidate_metric_calls: null,
+          reflection_model: null,
+          temperature: null,
+          use_merge: false,
+          dataset_config: {}
+        },
+        datasetDescription: `This experiment applies <strong>Direct Logit Attribution (DLA)</strong> — a mechanistic interpretability technique — to Gemma-4-26B-A4B-it to understand <em>why</em> the model has a strong bias toward generating the digit 7 when asked to produce a random number in [1, 10], and how an optimized system prompt partially breaks that bias. DLA decomposes the model's final logit for each target digit into additive contributions from every attention head and MLP/MoE block across all 30 layers, by projecting each component's residual-stream delta through the unembedding matrix W<sub>U</sub>. This makes it possible to pinpoint exactly which circuits drive a particular output token.`,
+        digitRange: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        sections: [
+          {
+            id: "prob",
+            title: "Digit Probability Distributions",
+            image: "images/dla/digit_probability_comparison.png",
+            analysis: `<p>This bar chart shows the raw token probability assigned to each digit (1–9) at the last prompt position, under each system prompt variant.</p>
+<ul>
+  <li><strong>Seed prompt ("You are a helpful assistant."):</strong> digit <strong>7 gets P = 0.931</strong> — the model is nearly deterministic. Digits 4 and 6 receive tiny residual mass; everything else rounds to zero.</li>
+  <li><strong>Optimized prompt:</strong> the distribution spreads dramatically — digit <strong>2: 0.375, digit 3: 0.375, digit 8: 0.228, digit 9: 0.021</strong>. The 7-bias is broken, but a new 2/3/8 concentration emerges instead of true uniformity.</li>
+</ul>
+<p>This is the motivating observation for the whole DLA analysis: optimization succeeded at breaking the dominant 7-mode, but the mechanism by which it did so (and why it stalls at 2/3/8) is what the remaining plots reveal.</p>`
+          },
+          {
+            id: "overview",
+            title: "Contrastive Overview: All Digits",
+            image: "images/dla/contrastive_overview_all_digits.png",
+            analysis: `<p>A 3×3 grid of Δ-DLA heatmaps (optimized − seed), one panel per digit. Each cell is a (layer × head) attention attribution difference — <strong>red means the optimized prompt promotes that digit more through that head; blue means the seed prompt does</strong>. Gold vertical lines mark the 5 full-attention layers (5, 11, 17, 23, 29).</p>
+<p><strong>What to look for:</strong></p>
+<ul>
+  <li><strong>Digit 7 panel:</strong> one overwhelming dark-blue cell at layer 28, head 7 (<code>L28H7</code>), ΔDLA ≈ −4.0 logit units. This single head is the dominant structural change — the optimized prompt neutralizes it.</li>
+  <li><strong>Digits 2, 3, 8 panels:</strong> scattered red cells in early layers (0–5) and mid-layers, indicating that the optimized prompt builds up logit mass for these digits through a distributed set of early-layer heads rather than a single late head.</li>
+  <li><strong>Digits 1, 4, 5, 6, 9:</strong> mostly near-zero Δ, confirming that these digits remain suppressed under both prompts — the optimization doesn't find a path to uniform coverage.</li>
+</ul>`
+          },
+          {
+            id: "heatmap",
+            title: "Per-Prompt Heatmaps (by digit)",
+            perDigit: true,
+            seedImage: (d) => `images/dla/seed_prompt_digit${d}_heatmap.png`,
+            optImage:  (d) => `images/dla/optimized_prompt_digit${d}_heatmap.png`,
+            analysis: `<p>Two side-by-side panels for the selected digit: a <strong>layer × head attention DLA heatmap</strong> (left) and a <strong>per-layer MLP+MoE DLA bar chart</strong> (right), shown for each prompt variant.</p>
+<p><strong>How to read the heatmap:</strong> each cell (layer, head) is the pre-softcap logit contribution of that attention head toward the selected digit. Red = promotes the digit; blue = suppresses it. The MLP bar chart shows the same decomposition for the combined dense-MLP + MoE feedforward block at each layer.</p>
+<p><strong>Key pattern for digit 7:</strong></p>
+<ul>
+  <li>Seed prompt: <code>L28H7</code> has a large positive score (~+3.5). MLP contributions are large and positive across many late layers, adding ~+10 total logit units.</li>
+  <li>Optimized prompt: <code>L28H7</code> drops to near-zero. Early layers 0–2 become more active. MLP pattern is broadly similar but redistributed — MLP is not the primary lever the optimized prompt pulls.</li>
+</ul>
+<p><strong>For digits 2 and 3</strong> (the new concentration): the optimized prompt shows increased positive scores in heads <code>L0H3</code>, <code>L1H4</code>, <code>L1H9</code> in early layers — these appear to be the circuit that the optimized prompt activates as a substitute.</p>`
+          },
+          {
+            id: "contrastive",
+            title: "Contrastive Heatmaps Δ(Optimized − Seed) (by digit)",
+            perDigit: true,
+            image: (d) => `images/dla/contrastive_heatmap_digit${d}.png`,
+            analysis: `<p>The contrastive heatmap shows <strong>Δ = optimized − seed</strong> for each (layer, head) pair for the selected digit, plus a ΔMLP bar chart on the right. This isolates precisely where the two prompts differ mechanistically.</p>
+<p><strong>Takeaways:</strong></p>
+<ul>
+  <li><strong>Digit 7:</strong> one cell dominates — <code>L28H7</code> at ΔDLA ≈ −4.0. Everything else is noise by comparison. The optimized prompt suppresses this single head's massive positive contribution.</li>
+  <li><strong>Digit 2 / 3:</strong> many small positive Δ cells scattered across early and mid layers. No single head is dominant — the optimized prompt builds logit mass through a distributed coalition rather than a single circuit.</li>
+  <li><strong>ΔMLP bars:</strong> small and mixed for most digits, confirming that MLP/MoE is not the primary mechanism the prompt optimization exploits. The optimization works almost entirely through attention head routing in <code>L28</code>.</li>
+</ul>`
+          },
+          {
+            id: "cumulative",
+            title: "Cumulative Logit Depth View (by digit)",
+            perDigit: true,
+            image: (d) => `images/dla/cumulative_logit_digit${d}.png`,
+            analysis: `<p>Two line charts — cumulative attention DLA (left) and cumulative MLP+MoE DLA (right) — showing how logit mass for the selected digit accumulates layer-by-layer from layer 0 to layer 29. Red = seed prompt; blue (dashed) = optimized prompt.</p>
+<p><strong>How to read it:</strong> a steep rise at a given layer means that layer's components collectively push the model strongly toward (or away from) this digit. A flat section means those layers are neutral. The final value at layer 29 is the total attention (or MLP) logit contribution before softcapping.</p>
+<p><strong>Key patterns:</strong></p>
+<ul>
+  <li><strong>Digit 7, attention:</strong> seed prompt climbs steadily then jumps sharply at layer 28, ending ~+4 higher than the optimized prompt — confirming <code>L28H7</code>'s role. Optimized prompt is flat or slightly negative in that region.</li>
+  <li><strong>Digit 7, MLP:</strong> both prompts accumulate large positive MLP contributions (~+10 by layer 29), with the trajectories tracking closely. MLP is a major driver of digit 7 for <em>both</em> prompts — the optimization doesn't change this.</li>
+  <li><strong>Digit 1:</strong> both prompts trend deeply negative in both panels (~−5 to −10), showing persistent suppression regardless of prompt — the model has deeply encoded "1 is unlikely" in its MLP weights.</li>
+  <li><strong>Digits 2 / 3 (optimized):</strong> the optimized prompt's cumulative attention line sits consistently higher than seed starting from layer 0, reflecting the early-layer head coalition that promotes these digits.</li>
+</ul>`
+          },
+          {
+            id: "topheads",
+            title: "Top Attention Heads (by digit)",
+            perDigit: true,
+            image: (d) => `images/dla/top_heads_bar_digit${d}.png`,
+            analysis: `<p>A grouped bar chart of the <strong>top 20 attention heads</strong> ranked by absolute DLA score under the seed prompt, showing seed (red) vs. optimized (blue) values side-by-side. Head labels read as <code>L{layer}H{head}</code>.</p>
+<p><strong>What this reveals:</strong></p>
+<ul>
+  <li><strong>Digit 7:</strong> <code>L28H7</code> is the rightmost-dominant bar — seed: +3.8, optimized: ~−0.2. This is the clearest evidence that a single head is responsible for the 7-bias. Secondary heads (<code>L1H4</code>: seed +2.2 → opt +3.1; <code>L1H9</code>: +1.5 → +2.1; <code>L0H3</code>: +0.8 → +2.4) are slightly amplified by the optimized prompt, but their net effect is much smaller than the suppression of <code>L28H7</code>.</li>
+  <li>Many heads flip sign between prompts (positive seed → negative optimized and vice versa), showing the prompt changes the <em>direction</em> of their contribution, not just magnitude.</li>
+  <li>For digits 2 and 3: the top heads under the optimized prompt are concentrated in early layers (<code>L0</code>, <code>L1</code>), consistent with the cumulative view showing early-layer buildup.</li>
+</ul>`
+          }
+        ]
       }
     };
 
@@ -1216,7 +1312,7 @@ class RNGProgram(dspy.Module):
         </div>
         <div class="config-item">
           <div class="config-label">Temperature</div>
-          <div class="config-value number">${c.temperature}</div>
+          <div class="config-value number">${c.temperature != null ? c.temperature : '—'}</div>
         </div>
         <div class="config-item">
           <div class="config-label">Use Merge</div>
@@ -1377,6 +1473,110 @@ class RNGProgram(dspy.Module):
           </div>
         </div>
       `;
+    }
+
+    function renderDla(exp) {
+      const digits = exp.digitRange;
+      let html = '';
+
+      // Intro box
+      html += `
+        <div class="metric-card" style="margin-bottom:28px;">
+          <h3>What is Direct Logit Attribution?</h3>
+          <p>DLA decomposes the model's final logit for a target token into additive contributions from every attention head and MLP/MoE block. Because the residual stream and unembedding matrix W<sub>U</sub> are linear, we can write:</p>
+          <pre style="margin:12px 0;font-size:13px;">Logit(T) ≈ W_U[T] · (embed + Σ_l Δh_attn[l] + Σ_l Δh_mlp[l]) / rms(h_final) · γ</pre>
+          <p>Each Δh term is the delta each component adds to the residual stream, already scaled by Gemma-4's per-layer learned <code>layer_scalar</code>. The per-component score is its dot product with W<sub>U</sub>[T] after a first-order RMSNorm approximation. Scores are <em>pre-softcap</em> logit units — a score of +1 roughly corresponds to a ×e boost in probability for that token relative to the background. The key limitation is that this is a linear approximation: Gemma-4 applies <code>tanh(x/30)×30</code> softcapping to logits, so very large individual contributions (like <code>L28H7</code> for digit 7) are slightly over-estimated in isolation.</p>
+        </div>
+      `;
+
+      exp.sections.forEach(section => {
+        html += `<div class="results-card" style="margin-bottom:28px;">`;
+        html += `<div class="results-card-header"><h3>${section.title}</h3></div>`;
+        html += `<div style="padding:24px 32px;">`;
+
+        // Analysis text always first
+        html += `<div class="dla-analysis">${section.analysis}</div>`;
+
+        if (!section.perDigit) {
+          // Single static image
+          html += `<div class="image-container" style="margin-top:20px;"><img src="${section.image}" alt="${section.title}" style="max-width:100%;border-radius:8px;" /></div>`;
+        } else {
+          // Digit selector + image area
+          const sectionId = section.id;
+          html += `
+            <div style="margin-top:20px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <label style="font-size:13px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;">Digit</label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${digits.map(d => `<button class="dla-digit-btn${d===7?' active':''}" onclick="dlaSwitchDigit('${sectionId}',${d})" id="dla-btn-${sectionId}-${d}" style="width:36px;height:36px;border-radius:6px;border:1.5px solid var(--border);background:${d===7?'var(--accent)':'var(--bg-card)'};color:${d===7?'#fff':'var(--text-primary)'};font-weight:600;font-size:14px;cursor:pointer;transition:all 0.15s;">${d}</button>`).join('')}
+                </div>
+              </div>`;
+
+          if (section.seedImage && section.optImage) {
+            // Side-by-side seed vs optimized
+            html += `
+              <div class="comparison-grid" id="dla-img-area-${sectionId}">
+                <div class="comparison-column">
+                  <div class="comparison-column-header"><h3 class="baseline-title">Seed Prompt</h3></div>
+                  <div class="image-container"><img id="dla-seed-${sectionId}" src="${section.seedImage(7)}" alt="Seed heatmap" style="max-width:100%;" /></div>
+                </div>
+                <div class="comparison-column">
+                  <div class="comparison-column-header"><h3 class="optimized-title">Optimized Prompt</h3></div>
+                  <div class="image-container"><img id="dla-opt-${sectionId}" src="${section.optImage(7)}" alt="Optimized heatmap" style="max-width:100%;" /></div>
+                </div>
+              </div>`;
+          } else {
+            // Single image per digit
+            html += `<div class="image-container" id="dla-img-area-${sectionId}"><img id="dla-img-${sectionId}" src="${section.image(7)}" alt="${section.title}" style="max-width:100%;border-radius:8px;" /></div>`;
+          }
+
+          html += `</div>`;
+        }
+
+        html += `</div></div>`;
+      });
+
+      return html;
+    }
+
+    // Store DLA section specs for digit switching (populated when renderDla runs)
+    const _dlaSections = {};
+    function _registerDlaSections(exp) {
+      exp.sections.forEach(s => {
+        if (s.perDigit) _dlaSections[s.id] = s;
+      });
+    }
+
+    function dlaSwitchDigit(sectionId, digit) {
+      const section = _dlaSections[sectionId];
+      if (!section) return;
+
+      // Update button styles
+      const exp = EXPERIMENTS['dla'];
+      exp.digitRange.forEach(d => {
+        const btn = document.getElementById(`dla-btn-${sectionId}-${d}`);
+        if (!btn) return;
+        if (d === digit) {
+          btn.style.background = 'var(--accent)';
+          btn.style.color = '#fff';
+          btn.style.borderColor = 'var(--accent)';
+        } else {
+          btn.style.background = 'var(--bg-card)';
+          btn.style.color = 'var(--text-primary)';
+          btn.style.borderColor = 'var(--border)';
+        }
+      });
+
+      // Update image(s)
+      if (section.seedImage && section.optImage) {
+        const seedImg = document.getElementById(`dla-seed-${sectionId}`);
+        const optImg  = document.getElementById(`dla-opt-${sectionId}`);
+        if (seedImg) seedImg.src = section.seedImage(digit);
+        if (optImg)  optImg.src  = section.optImage(digit);
+      } else if (section.image) {
+        const img = document.getElementById(`dla-img-${sectionId}`);
+        if (img) img.src = section.image(digit);
+      }
     }
 
     function renderComparison(exp) {
@@ -1658,6 +1858,9 @@ class RNGProgram(dspy.Module):
           html += renderComparison(exp);
         } else if (exp.type === 'multi-comparison') {
           html += renderMultiComparison(exp);
+        } else if (exp.type === 'dla') {
+          _registerDlaSections(exp);
+          html += renderDla(exp);
         } else {
           html += renderImage(exp.imageSrc);
         }
